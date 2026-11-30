@@ -206,7 +206,7 @@
   <!-- ── Header ── -->
   <div class="header">
     <h1>HOME NETWORK</h1>
-    <p>Firewalla Gold SE · Zyxel XMG1915-10EP · Firewalla AP7 · v1.4 (<span id="lastModified"></span>)</p>
+    <p>Firewalla Gold SE · Zyxel XMG1915-10EP · 2× Firewalla AP7 · v1.5 (<span id="lastModified"></span>)</p>
   </div>
 
   <!-- ── WAN / Internet ── -->
@@ -246,11 +246,11 @@
       </div>
       <div>
         <div class="box-title">ONT / Home Central</div>
-        <div class="box-name">Altibox FMG</div>
-        <div class="box-detail">Bridge mode — port 3 used as output</div>
+        <div class="box-name">Altibox VMGv3</div>
+        <div class="box-detail">Bridge Mode - LAN1 port used as output</div>
       </div>
     </div>
-    <div class="connector"><span class="connector-label">Port 3 → WAN</span></div>
+    <div class="connector"><span class="connector-label">LAN1 → WAN</span></div>
   </div>
 
   <!-- ── Router / Firewall ── -->
@@ -319,7 +319,7 @@
             <td><span class="port-badge">4</span></td>
             <td class="col-speed">2.5 GbE</td>
             <td>WAN uplink</td>
-            <td>Altibox FMG (port 3)</td>
+            <td>Altibox VMGv3 (LAN1)</td>
             <td style="color:var(--text-dimmed);">—</td>
           </tr>
         </tbody>
@@ -533,17 +533,17 @@
             <td class="col-poe" style="color:var(--text-dimmed);">ready</td>
           </tr>
           <tr>
-            <td><span class="port-badge port-badge--unused">7</span></td>
-            <td class="col-speed" style="color:var(--text-dimmed);">2.5GbE</td>
-            <td style="color:var(--text-dimmed);">Unused</td>
-            <td style="color:var(--text-dimmed);">—</td>
-            <td style="color:var(--text-dimmed);">—</td>
-            <td class="col-poe" style="color:var(--text-dimmed);">ready</td>
+            <td><span class="port-badge">7</span></td>
+            <td class="col-speed">2.5GbE</td>
+            <td>Firewalla AP7 (Access-AP02)</td>
+            <td><span class="badge-trunk">TRUNK</span></td>
+            <td><span class="v01">MGMT</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
+            <td class="col-poe" style="color:var(--text-dimmed);">✕</td>
           </tr>
           <tr>
             <td><span class="port-badge">8</span></td>
             <td class="col-speed">2.5GbE</td>
-            <td>Firewalla AP7</td>
+            <td>Firewalla AP7 (Access-AP01)</td>
             <td><span class="badge-trunk">TRUNK</span></td>
             <td><span class="v01">MGMT</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
             <td class="col-poe" style="color:var(--text-dimmed);">✕</td>
@@ -599,16 +599,18 @@
           <div>Kid room — 1 light · 1 switch</div>
           <div>Kid room — 1 light · 1 switch</div>
           <div>Storage — 2 lights · 1 motion</div>
-          <div>Laundry — 1 light</div>	  
+          <div>Laundry — 1 light</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ── Access Point / WiFi ── -->
+  <!-- ── Access Points / WiFi ── -->
   <div class="section">
-    <div class="section-header">Access Point / VLAN Overview — Trunk · Port 8</div>
+    <div class="section-header">Access Points / VLAN Overview — Trunk · Port 7 &amp; 8</div>
     <div class="box">
+
+      <!-- AP01 -->
       <div style="display:flex;align-items:flex-start;gap:1rem;margin-bottom:1rem;">
         <div style="flex-shrink:0;margin-top:0;">
           <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
@@ -633,6 +635,38 @@
           <div class="box-detail">Static IP: 10.10.1.3 · MGMT LAN · Wi-Fi 7 · 802.11be · Trunk port 8 · VLANs 20–60</div>
         </div>
       </div>
+
+      <!-- AP02 -->
+      <div style="display:flex;align-items:flex-start;gap:1rem;margin-bottom:1rem;">
+        <div style="flex-shrink:0;margin-top:0;">
+          <svg width="40" height="48" viewBox="0 0 40 48" fill="none">
+            <defs>
+              <linearGradient id="ap2-a" x1="20" y1="0" x2="20" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%"   stop-color="#ffb340"/>
+                <stop offset="50%"  stop-color="#ff8a20"/>
+                <stop offset="100%" stop-color="#e04020"/>
+              </linearGradient>
+              <linearGradient id="ap2-b" x1="20" y1="20" x2="20" y2="44" gradientUnits="userSpaceOnUse">
+                <stop offset="0%"   stop-color="#12161f"/>
+                <stop offset="100%" stop-color="#12161f"/>
+              </linearGradient>
+            </defs>
+            <path d="M20 1 C20 1 6 12 6 26 C6 36.5 12.2 44 20 44 C27.8 44 34 36.5 34 26 C34 12 20 1 20 1Z" fill="url(#ap2-a)"/>
+            <path d="M20 20 C20 20 14 25.5 14 31 C14 35.5 16.7 39 20 39 C23.3 39 26 35.5 26 31 C26 25.5 20 20 20 20Z" fill="url(#ap2-b)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="box-title">Access Point</div>
+          <div class="box-name">Firewalla AP7 (Access-AP02)</div>
+          <div class="box-detail">Static IP: 10.10.1.4 · MGMT LAN · Wi-Fi 7 · 802.11be · Trunk port 7 · VLANs 20–60</div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-title">📶 Same SSIDs on both APs</div>
+        Access-AP01 and Access-AP02 broadcast identical networks, listed below.
+      </div>
+
       <div class="ssid-grid">
         <div class="ssid-card v20">
           <div class="ssid-name v20">Trusted</div>
@@ -640,15 +674,15 @@
           <div class="ssid-ssid">SSID: mv4-trusted</div>
           <div class="ssid-security">🔒 WPA3 Enterprise</div>
           <div class="ssid-band">Band: 2.4 + 5 + 6 GHz</div>
-          <div class="ssid-clients">2 adults · laptops & phones · Smart Queue: Teams</div>
+          <div class="ssid-clients">2 adults · laptops &amp; phones · Smart Queue: Teams</div>
         </div>
         <div class="ssid-card v30">
           <div class="ssid-name v30">Kids</div>
           <div class="ssid-vlan">VLAN 30 · 10.10.30.0/24</div>
           <div class="ssid-ssid">SSID: mv4-kids</div>
           <div class="ssid-security">🔒 WPA3 Enterprise</div>
-           <div class="ssid-band">Band: 2.4 + 5 GHz</div>
-         <div class="ssid-clients">3 kids · individual VqLAN · Smart Queue: Gaming sites</div>
+          <div class="ssid-band">Band: 2.4 + 5 GHz</div>
+          <div class="ssid-clients">3 kids · individual VqLAN · Smart Queue: Gaming sites</div>
         </div>
         <div class="ssid-card v40">
           <div class="ssid-name v40">IoT</div>
