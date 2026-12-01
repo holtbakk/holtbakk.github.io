@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Home network documentation: topology, VLANs, switch ports and Wi-Fi.">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
   <title>Home Network</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0a12'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%234cc9f0'/%3E%3Ccircle cx='7' cy='8' r='2.5' fill='%2343d043'/%3E%3Ccircle cx='25' cy='8' r='2.5' fill='%23c77dff'/%3E%3Ccircle cx='16' cy='26' r='2.5' fill='%23ff9f43'/%3E%3Cpath d='M16 16L7 8M16 16L25 8M16 16v10' stroke='%233a4656' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0a12'/%3E%3Cpath d='M16 16L7 8M16 16L25 8M16 16v10' stroke='%233a4656' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%234cc9f0'/%3E%3Ccircle cx='7' cy='8' r='2.5' fill='%2343d043'/%3E%3Ccircle cx='25' cy='8' r='2.5' fill='%23c77dff'/%3E%3Ccircle cx='16' cy='26' r='2.5' fill='%23ff9f43'/%3E%3C/svg%3E">
   <style>
+    /* ════════════════════════════════════════════════════════════
+       Tokens
+       ════════════════════════════════════════════════════════════ */
     :root {
-      /* System font stacks — no external requests (no Google Fonts) */
       --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
@@ -23,38 +26,60 @@
       --text-bright:   #f0f4f8;
       --text-dimmed:   #7d8799;   /* ≥ 4.5:1 on all surfaces (WCAG AA) */
 
-      /* LAN 01 — MGMT (lightened for contrast) */
-      --v01: #d66a6a; --v01-bg: rgba(214,106,106,0.1); --v01-border: rgba(214,106,106,0.3);
+      --radius:    12px;
+      --radius-sm: 8px;
 
-      /* VLANs */
-      --v10: #ff6b6b; --v10-bg: rgba(255,107,107,0.1); --v10-border: rgba(255,107,107,0.3);
-      --v15: #ff9f43; --v15-bg: rgba(255,159, 67,0.1); --v15-border: rgba(255,159, 67,0.3);
-      --v20: #4cc9f0; --v20-bg: rgba( 76,201,240,0.1); --v20-border: rgba( 76,201,240,0.3);
-      --v30: #43d043; --v30-bg: rgba( 67,208, 67,0.1); --v30-border: rgba( 67,208, 67,0.3);
-      --v40: #f0e65d; --v40-bg: rgba(240,230, 93,0.1); --v40-border: rgba(240,230, 93,0.3);
-      --v50: #c77dff; --v50-bg: rgba(199,125,255,0.1); --v50-border: rgba(199,125,255,0.3);
-      --v60: #ff8fab; --v60-bg: rgba(255,143,171,0.1); --v60-border: rgba(255,143,171,0.3);
-
-      /* LAN 65 — IPTV (lighter pink, distinct from VLAN 60 Media) */
-      --viptv: #ffc2d4; --viptv-bg: rgba(255,194,212,0.1); --viptv-border: rgba(255,194,212,0.35);
+      /* Network colours */
+      --v01:   #d66a6a;   /* LAN  MGMT */
+      --v10:   #ff6b6b;   /* VLAN 10 Core */
+      --v15:   #ff9f43;   /* VLAN 15 Storage */
+      --v20:   #4cc9f0;   /* VLAN 20 Trusted */
+      --v30:   #43d043;   /* VLAN 30 Kids */
+      --v40:   #f0e65d;   /* VLAN 40 IoT */
+      --v50:   #c77dff;   /* VLAN 50 Guests */
+      --v60:   #ff8fab;   /* VLAN 60 Media */
+      --viptv: #ffc2d4;   /* LAN  IPTV */
+      --vwan:  #9fb4d0;   /* WAN uplink */
+      --trunk: #60a5fa;   /* Trunk ports */
+      --neutral: #90b8c8;
     }
 
+    /* Each network class sets --c; components read it */
+    .v01{--c:var(--v01)} .v10{--c:var(--v10)} .v15{--c:var(--v15)} .v20{--c:var(--v20)}
+    .v30{--c:var(--v30)} .v40{--c:var(--v40)} .v50{--c:var(--v50)} .v60{--c:var(--v60)}
+    .viptv{--c:var(--viptv)} .vwan{--c:var(--vwan)} .vtrunk{--c:var(--trunk)} .vneutral{--c:var(--neutral)}
+    .c { color: var(--c); }
+
+    /* ════════════════════════════════════════════════════════════
+       Base
+       ════════════════════════════════════════════════════════════ */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
     body {
-      background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 14px;
       line-height: 1.5;
       min-height: 100vh;
-      padding: 2rem 0;
+      padding-bottom: 3rem;
+      background:
+        radial-gradient(900px 520px at 88% -8%, rgba(76,201,240,0.09), transparent 60%),
+        radial-gradient(700px 480px at -12% 28%, rgba(199,125,255,0.05), transparent 60%),
+        radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px) 0 0 / 22px 22px,
+        var(--bg);
+      background-attachment: fixed;
     }
 
     .page { max-width: 1000px; margin: 0 auto; padding: 0 1.5rem; }
 
     /* ── Utilities ── */
-    .muted { color: var(--text-dimmed); }
+    .muted  { color: var(--text-dimmed); }
+    .dim    { color: var(--text-dim); }
+    .mono   { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.92em; }
     .center { text-align: center; }
     .sr-only {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -62,202 +87,442 @@
     }
     .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-    /* ── Icon colours (used inside inline SVGs) ── */
-    .ic-line  { stroke: var(--border-bright); }
-    .ic-faint { stroke: var(--border); }
-    .ic-led   { fill: var(--v20); }
+    /* ── Icons (line style, inherit currentColor) ── */
+    .icon {
+      width: 1.25rem; height: 1.25rem; flex-shrink: 0;
+      fill: none; stroke: currentColor; stroke-width: 1.75;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .icon--sm { width: 0.95rem; height: 0.95rem; stroke-width: 2; }
+    .icon--xs { width: 0.8rem;  height: 0.8rem;  stroke-width: 2.25; }
 
-    /* ── Header ── */
-    .header { text-align: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
-    .header h1 { font-family: var(--font-mono); font-size: 1.5rem; color: var(--text-bright); margin-bottom: 0.5rem; letter-spacing: 0.1em; }
-    .header p  { color: var(--text-dim); font-size: 0.875rem; font-family: var(--font-mono); }
+    .tile-icon {
+      display: grid; place-items: center; flex-shrink: 0;
+      width: 2.6rem; height: 2.6rem; border-radius: 10px;
+      color: var(--c, var(--text-dim));
+      background: color-mix(in srgb, var(--c, #8a94a6) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c, #8a94a6) 28%, transparent);
+      box-shadow: 0 0 18px -6px color-mix(in srgb, var(--c, #8a94a6) 45%, transparent);
+    }
+    .tile-icon .icon { width: 1.35rem; height: 1.35rem; }
 
-    /* ── Section ── */
-    .section { margin-bottom: 1rem; }
-    .section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-dim); }
-    .section-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    /* ════════════════════════════════════════════════════════════
+       Top navigation
+       ════════════════════════════════════════════════════════════ */
+    .topnav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(10,10,18,0.72);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(42,52,65,0.7);
+    }
+    .topnav-inner {
+      max-width: 1000px; margin: 0 auto; padding: 0.55rem 1.5rem;
+      display: flex; align-items: center; gap: 0.25rem; overflow-x: auto; scrollbar-width: none;
+    }
+    .topnav-brand { display: flex; align-items: center; gap: 0.5rem; margin-right: auto; padding-right: 1rem; font-weight: 600; color: var(--text-bright); white-space: nowrap; font-size: 0.85rem; }
+    .topnav-brand .dot { --c: var(--v20); }
+    .topnav a {
+      color: var(--text-dim); text-decoration: none; font-size: 0.8rem;
+      padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap;
+      transition: color .15s, background-color .15s;
+    }
+    .topnav a:hover, .topnav a:focus-visible { color: var(--text-bright); background: var(--surface2); outline: none; }
 
-    /* ── Box ── */
-    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1.5rem; margin-bottom: 1rem; }
-    .box-title  { font-size: 0.75rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 0.25rem; }
-    .box-name   { font-size: 1.125rem; font-weight: 600; color: var(--text-bright); margin-bottom: 0.25rem; }
-    .box-detail { font-family: var(--font-mono); font-size: 0.875rem; color: var(--text-dim); }
-
-    /* Icon + text heading inside a box */
-    .device-head { display: flex; align-items: flex-start; gap: 1rem; }
-    .device-head + .device-head,
-    .device-head--spaced { margin-bottom: 1rem; }
-    .device-head__icon { flex-shrink: 0; }
-    .device-head__body { flex: 1; }
-
-    /* ── Table ── */
-    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-family: var(--font-mono); font-size: 0.875rem; }
-    .table th { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); color: var(--text-dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; }
-    .table td { padding: 0.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
-    .table tr:last-child td { border-bottom: none; }
-    .table th.center, .table td.center { text-align: center; }
-
-    /* Unused ports */
-    .row-unused td { color: var(--text-dimmed); }
-
-    /* LAN rows get a subtle left accent */
-    .row-lan td:first-child { border-left: 2px solid rgba(144,184,200,0.4); }
-
-    /* ── mDNS check badge ── */
-    .mdns-check {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 1.2rem; height: 1.2rem;
-      background: var(--v30-bg); border: 1px solid var(--v30-border);
-      border-radius: 50%; color: var(--v30);
-      font-size: 0.65rem; font-weight: 700;
+    /* ════════════════════════════════════════════════════════════
+       Header, stats, legend
+       ════════════════════════════════════════════════════════════ */
+    .header { padding: 2.75rem 0 1.25rem; }
+    .eyebrow { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .header h1 { font-size: 2.1rem; font-weight: 650; letter-spacing: -0.025em; line-height: 1.15; color: var(--text-bright); }
+    .header-sub { margin-top: 0.4rem; color: var(--text-dim); font-size: 0.95rem; }
+    .header-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.75rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(18,22,31,0.8); color: var(--text-dim);
     }
 
-    /* ── Port badges ── */
-    .port-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 1.75rem; height: 1.75rem; border-radius: 0.25rem;
-      font-size: 0.75rem; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--border-bright); color: var(--text-bright);
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.75rem; margin: 1.5rem 0 1rem; }
+    .stat {
+      display: flex; align-items: center; gap: 0.85rem; padding: 1rem 1.1rem;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 50%), var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
     }
-    .port-badge--unused { color: var(--text-dimmed); border-color: var(--border); }
+    .stat-value { font-size: 1.45rem; font-weight: 650; color: var(--text-bright); font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: -0.02em; }
+    .stat-value small { font-size: 0.85rem; color: var(--text-dim); font-weight: 500; }
+    .stat-label { font-size: 0.78rem; color: var(--text-dim); }
 
-    /* ── Badge pills ── */
-    .badge-trunk  { color: #60a5fa; font-size: 0.75rem; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.25); padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-family: var(--font-mono); }
-    .badge-access { font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-family: var(--font-mono); }
-    .badge-reserved { display: inline-block; margin-left: 0.4rem; font-size: 0.65rem; padding: 0.05rem 0.4rem; border-radius: 0.2rem; border: 1px dashed var(--border-bright); color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 1rem; }
+    .legend-label { font-size: 0.75rem; color: var(--text-dim); margin-right: 0.35rem; }
 
-    /* ── LAN / VLAN type badges ── */
-    .type-badge { display: inline-block; font-family: var(--font-mono); font-size: 0.65rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 0.2rem; letter-spacing: 0.05em; border: 1px solid; }
-    .type-lan   { color: #90b8c8; background: rgba(144,184,200,0.1); border-color: rgba(144,184,200,0.3); }
+    /* ════════════════════════════════════════════════════════════
+       Sections & cards
+       ════════════════════════════════════════════════════════════ */
+    .section { scroll-margin-top: 4.5rem; }
+    .section-header {
+      display: flex; align-items: center; gap: 0.6rem;
+      margin: 2.25rem 0 1rem; font-size: 1.05rem; font-weight: 600; color: var(--text-bright); letter-spacing: -0.01em;
+    }
+    .section-header .icon { color: var(--text-dim); }
+    .section-header .hint { font-size: 0.78rem; font-weight: 400; color: var(--text-dim); }
+    .section-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+    .box {
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 40%), var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.5rem; margin-bottom: 1rem;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 12px 32px -18px rgba(0,0,0,0.7);
+    }
+    .box-title  { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 0.15rem; }
+    .box-name   { font-size: 1.1rem; font-weight: 600; color: var(--text-bright); margin-bottom: 0.2rem; letter-spacing: -0.01em; }
+    .box-detail { font-size: 0.85rem; color: var(--text-dim); }
+    .box-detail .sep { color: var(--border-bright); margin: 0 0.3rem; }
+
+    .device-head { display: flex; align-items: center; gap: 1rem; }
+    .device-head--spaced { margin-bottom: 1.25rem; }
+    .device-head__body { flex: 1; min-width: 0; }
+
+    /* Generic accent card (SSIDs, wired devices, APs, VqLAN) */
+    .card {
+      position: relative; overflow: hidden;
+      padding: 1.1rem; border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(120% 70% at 0% 0%, color-mix(in srgb, var(--c, #8a94a6) 9%, transparent), transparent 60%),
+        var(--surface2);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .card::before {
+      content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, var(--c, var(--border-bright)), transparent 85%);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--c, #8a94a6) 45%, transparent);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 14px 34px -16px color-mix(in srgb, var(--c, #8a94a6) 55%, transparent);
+    }
+
+    /* ── Chips (VLAN tags) ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+      font-size: 0.7rem; font-weight: 600; line-height: 1;
+      padding: 0.3rem 0.5rem; border-radius: 999px; white-space: nowrap;
+      color: var(--c);
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
+    }
+    .chip .name { font-family: var(--font-sans); font-weight: 500; opacity: 0.9; }
+    .dot {
+      display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; flex-shrink: 0;
+      background: var(--c); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 65%, transparent);
+    }
+
+    /* Network name with glowing dot */
+    .net { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--c); }
+
+    /* Hidden for now — kept in markup for possible later use */
+    .badge-reserved { display: none; }
+
+    /* ── Mode badges ── */
+    .mode { display: inline-block; font-size: 0.66rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.22rem 0.5rem; border-radius: 6px; }
+    .mode--trunk  { color: var(--trunk); background: rgba(96,165,250,0.1); border: 1px solid rgba(96,165,250,0.28); }
+    .mode--access { color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border: 1px solid color-mix(in srgb, var(--c) 28%, transparent); }
+
+    .type-badge { display: inline-block; font-size: 0.64rem; font-weight: 650; padding: 0.15rem 0.45rem; border-radius: 5px; letter-spacing: 0.06em; border: 1px solid; }
+    .type-lan   { color: var(--neutral); background: rgba(144,184,200,0.1); border-color: rgba(144,184,200,0.3); }
     .type-vlan  { color: var(--text-dimmed); background: transparent; border-color: var(--border); }
 
-    /* ── VLAN / LAN colour text helpers ── */
-    .v01{color:var(--v01)} .v10{color:var(--v10)} .v15{color:var(--v15)} .v20{color:var(--v20)}
-    .v30{color:var(--v30)} .v40{color:var(--v40)} .v50{color:var(--v50)} .v60{color:var(--v60)}
-    .viptv{color:var(--viptv)}
-
-    /* Coloured port badges (declared after text helpers so they win) */
-    .port-badge.v01   { background: var(--v01-bg);   border-color: var(--v01-border);   color: var(--v01); }
-    .port-badge.viptv { background: var(--viptv-bg); border-color: var(--viptv-border); color: var(--viptv); }
-
-    /* ── Device cards ── */
-    .device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1rem 0; }
-    .device-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1.25rem; }
-    .device-card.v40 { border-top: 3px solid var(--v40); }
-    .device-card.v60 { border-top: 3px solid var(--v60); }
-    .device-card-header { margin-bottom: 0.75rem; }
-    .device-title    { font-weight: 600; color: var(--text-bright); margin-bottom: 0.25rem; }
-    .device-subtitle { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem; }
-    .device-details  { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); line-height: 1.4; }
-    .device-group    { font-size: 0.75rem; margin-bottom: 0.25rem; }
-
-    /* ── SSID cards ── */
-    .ssid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-    .ssid-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; }
-    .ssid-card.v20{border-top:3px solid var(--v20)} .ssid-card.v30{border-top:3px solid var(--v30)}
-    .ssid-card.v40{border-top:3px solid var(--v40)} .ssid-card.v50{border-top:3px solid var(--v50)}
-    .ssid-card.v60{border-top:3px solid var(--v60)}
-    .ssid-name { font-weight: 600; margin-bottom: 0.25rem; font-size: 0.95rem; }
-    .ssid-meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.4rem; }
-
-    /* ── Notes ── */
-    .note { background: var(--surface2); border: 1px solid var(--border); border-radius: 0.5rem; padding: 1rem; margin: 0.75rem 0; font-size: 0.875rem; line-height: 1.6; }
-    .note-title { font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-
-    /* ── Connector ── */
-    .connector { display: flex; flex-direction: column; align-items: center; margin: 1.5rem auto 1rem; min-height: 2rem; position: relative; }
-    .connector::before { content: ''; display: block; width: 2px; height: 1.5rem; background: linear-gradient(to bottom, var(--border-bright), var(--border)); margin: 0 auto; }
-    .connector::after  { content: '▼'; font-size: 0.625rem; color: var(--border-bright); line-height: 1; }
-    .connector-label   { position: absolute; left: calc(50% + 0.5rem); top: 0.25rem; max-width: calc(50% - 0.75rem); font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); }
-
-    /* ── Failover pill ── */
-    .failover-pill {
-      display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem; padding: 0.75rem;
-      background: rgba(76,201,240,0.05); border: 1px solid rgba(76,201,240,0.15);
-      border-radius: 0.5rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-dim);
+    /* ════════════════════════════════════════════════════════════
+       Tables
+       ════════════════════════════════════════════════════════════ */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table { width: 100%; border-collapse: collapse; margin: 0.75rem 0 0; font-size: 0.86rem; }
+    .table th {
+      text-align: left; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--border);
+      color: var(--text-dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.68rem;
     }
-    .failover-icon {
-      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-      width: 2rem; height: 2rem;
-      background: rgba(76,201,240,0.07); border: 1px solid rgba(76,201,240,0.18);
-      border-radius: 0.375rem;
+    .table td { padding: 0.6rem; border-bottom: 1px solid rgba(42,52,65,0.6); vertical-align: middle; color: var(--text); }
+    .table tbody tr { transition: background-color .15s; }
+    .table tbody tr:hover { background: rgba(255,255,255,0.025); }
+    .table tr:last-child td { border-bottom: none; }
+    .table th.center, .table td.center { text-align: center; }
+    .row-unused td, .table td.muted { color: var(--text-dimmed); }
+    .table td.dim { color: var(--text-dim); }
+    .row-lan td:first-child { box-shadow: inset 2px 0 0 rgba(144,184,200,0.45); }
+
+    .port-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.75rem; height: 1.75rem; border-radius: 7px;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
+      background: var(--surface2); border: 1px solid var(--border-bright); color: var(--text-bright);
     }
-    .failover-icon .ic-fo { stroke: var(--v20); }
+    .port-badge--unused { color: var(--text-dimmed); border-color: var(--border); background: transparent; }
 
-    /* ── VqLAN section ── */
-    .vqlan-header { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0 0.5rem; font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--v30); }
-    .vqlan-header::before { content: ''; width: 3px; height: 1rem; background: var(--v30); border-radius: 2px; opacity: 0.6; }
-    .vqlan-header::after  { content: ''; flex: 1; height: 1px; background: var(--v30-border); }
-    .vqlan-intro { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.75rem; }
-    .vqlan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
-    .vqlan-card { background: var(--bg); border: 1px solid var(--v30-border); border-radius: 0.5rem; padding: 1rem; position: relative; overflow: hidden; }
-    .vqlan-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--v30); }
-    .vqlan-card--a::before { opacity: 0.9; }
-    .vqlan-card--b::before { opacity: 0.6; }
-    .vqlan-card--c::before { opacity: 0.35; }
-    .vqlan-name    { font-weight: 600; font-size: 0.95rem; color: var(--text-bright); margin-bottom: 0.125rem; }
-    .vqlan-sub     { font-family: var(--font-mono); font-size: 0.7rem; color: var(--v30); opacity: 0.85; margin-bottom: 0.75rem; }
-    .vqlan-divider { height: 1px; background: var(--border); margin: 0.625rem 0; }
-    .vqlan-rule    { display: flex; align-items: flex-start; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.375rem; line-height: 1.4; }
-    .vqlan-rule-icon { flex-shrink: 0; font-size: 0.7rem; margin-top: 0.1rem; }
-    .vqlan-allow   { color: var(--v30); }
-    .vqlan-deny    { color: var(--v10); }
-    .vqlan-warn    { color: var(--v40); }
-    .vqlan-badge   { display: inline-block; font-family: var(--font-mono); font-size: 0.65rem; padding: 0.1rem 0.4rem; border-radius: 0.25rem; border: 1px solid var(--v30-border); color: var(--v30); background: var(--v30-bg); margin-right: 0.25rem; margin-bottom: 0.25rem; }
+    .yes-badge {
+      display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+      color: var(--v30); background: rgba(67,208,67,0.1); border: 1px solid rgba(67,208,67,0.3);
+    }
 
-    /* ── Mobile ── */
+    /* ════════════════════════════════════════════════════════════
+       Device front panels
+       ════════════════════════════════════════════════════════════ */
+    .panel {
+      --rj: polygon(0 0, 100% 0, 100% 72%, 68% 72%, 68% 100%, 32% 100%, 32% 72%, 0 72%);
+      display: flex; align-items: center; gap: 1.25rem;
+      padding: 1rem 1.25rem; margin: 0.25rem 0 0.6rem;
+      border-radius: 10px; border: 1px solid var(--border);
+      background: linear-gradient(180deg, #161b26, #0d1018);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -2px 0 rgba(0,0,0,0.45), 0 10px 24px -16px rgba(0,0,0,0.8);
+      overflow-x: auto;
+    }
+    .panel-brand { display: flex; flex-direction: column; gap: 0.4rem; min-width: 5.5rem; }
+    .panel-model { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); white-space: nowrap; }
+    .panel-leds { display: flex; gap: 0.35rem; }
+    .led { width: 6px; height: 6px; border-radius: 50%; background: var(--v30); box-shadow: 0 0 6px var(--v30); }
+    .led--blue { background: var(--v20); box-shadow: 0 0 6px var(--v20); }
+    .port-group { display: flex; gap: 0.55rem; align-items: flex-end; }
+    .port-group + .port-group { padding-left: 1.1rem; border-left: 1px dashed var(--border-bright); }
+    .port { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+    .jack { display: block; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); }
+    .jack > span {
+      display: block; position: relative; width: 2.4rem; height: 2rem;
+      background: var(--c); clip-path: var(--rj);
+    }
+    .jack > span::after {
+      content: ''; position: absolute; inset: 3px; clip-path: var(--rj);
+      background: color-mix(in srgb, var(--c) 16%, #06080d);
+    }
+    .jack--sfp > span { width: 3rem; height: 1.3rem; clip-path: none; border-radius: 3px; }
+    .jack--sfp > span::after { clip-path: none; border-radius: 2px; }
+    .port--unused { --c: var(--border-bright); }
+    .port--unused .jack { filter: none; }
+    .port--trunk { --c: var(--trunk); }
+    .port--trunk .jack > span { background: var(--stripe); }
+    .port--trunk .jack > span::after { background: linear-gradient(rgba(6,8,13,0.78), rgba(6,8,13,0.78)), var(--stripe); }
+    .stripe-all  { --stripe: linear-gradient(90deg, var(--v01) 0 12.5%, var(--v10) 0 25%, var(--v15) 0 37.5%, var(--v20) 0 50%, var(--v30) 0 62.5%, var(--v40) 0 75%, var(--v50) 0 87.5%, var(--v60) 0); }
+    .stripe-ap   { --stripe: linear-gradient(90deg, var(--v01) 0 16.66%, var(--v20) 0 33.33%, var(--v30) 0 50%, var(--v40) 0 66.66%, var(--v50) 0 83.33%, var(--v60) 0); }
+    .stripe-mgmt { --stripe: linear-gradient(90deg, var(--v01) 0 50%, var(--v10) 0); }
+    .port-num { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); line-height: 1; }
+    .port--unused .port-num { color: var(--text-dimmed); }
+    .port-tag { font-size: 0.6rem; color: var(--text-dimmed); letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
+
+    .panel-legend { display: flex; flex-wrap: wrap; gap: 1.1rem; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.25rem; }
+    .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.4rem; }
+    .swatch--access { background: var(--v60); box-shadow: 0 0 6px rgba(255,143,171,0.5); }
+    .swatch--trunk  { background: linear-gradient(90deg, var(--v01) 0 25%, var(--v20) 0 50%, var(--v30) 0 75%, var(--v50) 0); }
+    .swatch--unused { background: var(--border-bright); }
+
+    /* ════════════════════════════════════════════════════════════
+       Connector between layers
+       ════════════════════════════════════════════════════════════ */
+    .connector { display: flex; flex-direction: column; align-items: center; margin: 0.25rem auto 1rem; position: relative; }
+    .connector::before { content: ''; display: block; width: 2px; height: 1.75rem; background: linear-gradient(to bottom, rgba(76,201,240,0.45), var(--border)); border-radius: 2px; }
+    .connector::after  { content: ''; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid var(--border-bright); border-bottom: 2px solid var(--border-bright); transform: rotate(45deg); }
+    .connector-label {
+      position: absolute; left: calc(50% + 0.75rem); top: 0.3rem;
+      font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); white-space: nowrap;
+      padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+    }
+
+    /* ── Failover ── */
+    .failover {
+      display: flex; align-items: center; gap: 0.75rem; margin-top: 1.25rem; padding: 0.75rem 0.9rem;
+      border-radius: 10px; font-size: 0.82rem; color: var(--text-dim);
+      background: rgba(76,201,240,0.05); border: 1px solid rgba(76,201,240,0.16);
+    }
+    .failover .tile-icon { width: 2.1rem; height: 2.1rem; border-radius: 8px; }
+    .failover .tile-icon .icon { width: 1.1rem; height: 1.1rem; }
+    .failover strong { color: var(--text); font-weight: 600; }
+
+    /* ════════════════════════════════════════════════════════════
+       Wired devices
+       ════════════════════════════════════════════════════════════ */
+    .device-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.9rem; }
+    .card-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.9rem; }
+    .card-title { font-weight: 600; color: var(--text-bright); font-size: 1rem; }
+    .card-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.25rem; font-size: 0.75rem; color: var(--text-dim); }
+    .group-label { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--c); margin-bottom: 0.35rem; }
+    .kv { display: flex; justify-content: space-between; gap: 1rem; padding: 0.35rem 0; border-bottom: 1px dashed rgba(42,52,65,0.8); font-size: 0.82rem; }
+    .kv:last-child { border-bottom: none; }
+    .kv > span:first-child { color: var(--text); }
+    .kv > span:last-child { color: var(--text-dim); text-align: right; }
+
+    /* ════════════════════════════════════════════════════════════
+       Access points & SSIDs
+       ════════════════════════════════════════════════════════════ */
+    .ap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; margin-bottom: 1rem; }
+    .ap-grid .card:hover { transform: none; }
+
+    .note {
+      display: flex; gap: 0.6rem; align-items: flex-start;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.75rem 0.9rem; margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-dim);
+    }
+    .note .icon { color: var(--v20); margin-top: 0.1rem; }
+    .note strong { color: var(--text); font-weight: 600; }
+
+    .ssid-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
+    .ssid-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.15rem; }
+    .ssid-name { font-weight: 600; font-size: 1rem; color: var(--c); }
+    .ssid-subnet { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); margin-bottom: 0.75rem; }
+    .meta { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0.4rem; line-height: 1.4; }
+    .meta .icon { color: var(--c); opacity: 0.85; margin-top: 0.05rem; }
+    .meta .mono { color: var(--text); }
+
+    /* ── VqLAN ── */
+    .vqlan-header {
+      display: flex; align-items: center; gap: 0.6rem; margin: 1.75rem 0 0.4rem;
+      font-size: 0.9rem; font-weight: 600; color: var(--v30);
+    }
+    .vqlan-header::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(67,208,67,0.3), transparent); }
+    .vqlan-intro { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 0.9rem; max-width: 70ch; }
+    .vqlan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.75rem; }
+    .vqlan-card { --c: var(--v30); background: radial-gradient(120% 70% at 0% 0%, rgba(67,208,67,0.07), transparent 60%), var(--bg); }
+    .vqlan-card--a::before { opacity: 1; }
+    .vqlan-card--b::before { opacity: 0.7; }
+    .vqlan-card--c::before { opacity: 0.45; }
+    .vqlan-name { font-weight: 600; font-size: 1rem; color: var(--text-bright); }
+    .vqlan-sub  { font-family: var(--font-mono); font-size: 0.7rem; color: var(--v30); opacity: 0.85; margin-bottom: 0.8rem; }
+    .rule { display: flex; align-items: center; gap: 0.55rem; font-size: 0.8rem; color: var(--text-dim); margin-bottom: 0.4rem; }
+    .rule-icon { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 6px; flex-shrink: 0; }
+    .rule--allow .rule-icon { color: var(--v30); background: rgba(67,208,67,0.1); }
+    .rule--deny  .rule-icon { color: var(--v10); background: rgba(255,107,107,0.1); }
+    .rule--warn  .rule-icon { color: var(--v40); background: rgba(240,230,93,0.1); }
+    .divider { height: 1px; background: var(--border); margin: 0.75rem 0; }
+    .tag {
+      display: inline-block; font-size: 0.7rem; padding: 0.18rem 0.55rem; border-radius: 999px;
+      border: 1px solid rgba(67,208,67,0.3); color: var(--v30); background: rgba(67,208,67,0.08);
+      margin: 0 0.25rem 0.25rem 0;
+    }
+
+    /* ════════════════════════════════════════════════════════════
+       Responsive & motion
+       ════════════════════════════════════════════════════════════ */
     @media (max-width: 640px) {
       .col-speed, .col-gw, .col-desc, .col-poe, .col-type, .col-mdns { display: none; }
-      .table th, .table td { padding: 0.4rem; font-size: 0.75rem; }
-      .page { padding: 0 0.75rem; }
+      .table th, .table td { padding: 0.45rem; font-size: 0.78rem; }
+      .page, .topnav-inner { padding-left: 0.85rem; padding-right: 0.85rem; }
+      .topnav-brand { display: none; }
       .box  { padding: 1rem; }
-      .header h1 { font-size: 1.1rem; }
-      /* Put connector label under the arrow instead of beside it */
-      .connector-label { position: static; max-width: none; margin-top: 0.25rem; order: 3; text-align: center; }
+      .header { padding-top: 1.75rem; }
+      .header h1 { font-size: 1.6rem; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat { padding: 0.8rem; gap: 0.6rem; }
+      .stat .tile-icon { display: none; }
+      .connector-label { position: static; margin-top: 0.35rem; }
+      .connector { flex-direction: column; }
+      .panel { gap: 0.75rem; padding: 0.85rem; }
+      .panel-brand { display: none; }
+      .port-group { gap: 0.4rem; }
+      .port-group + .port-group { padding-left: 0.6rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .card:hover { transform: none; }
     }
   </style>
 </head>
 <body>
 
-<!-- ── Shared SVG symbols (defined once, reused with <use>) ── -->
+<!-- ════════════════ Icon sprite (line icons, 24×24) ════════════════ -->
 <svg class="svg-sprite" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="fw-flame" x1="20" y1="0" x2="20" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%"   stop-color="#ffb340"/>
-      <stop offset="50%"  stop-color="#ff8a20"/>
-      <stop offset="100%" stop-color="#e04020"/>
-    </linearGradient>
-    <symbol id="fw-logo" viewBox="0 0 40 48">
-      <path d="M20 1 C20 1 6 12 6 26 C6 36.5 12.2 44 20 44 C27.8 44 34 36.5 34 26 C34 12 20 1 20 1Z" fill="url(#fw-flame)"/>
-      <path d="M20 20 C20 20 14 25.5 14 31 C14 35.5 16.7 39 20 39 C23.3 39 26 35.5 26 31 C26 25.5 20 20 20 20Z" fill="#12161f"/>
-    </symbol>
-  </defs>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-ont" viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="8" rx="2"/><path d="M7 12 6 5.5M17 12l1-6.5"/><path d="M7 16h.01M10 16h.01M13 16h.01"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.4 7.5 9.5 4.4-1.1 7.5-4.9 7.5-9.5V6L12 3z"/><path d="M8.5 11h7M8.5 14.5h7M12 11v3.5"/></symbol>
+  <symbol id="i-switch" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 11h2v2H6zM10 11h2v2h-2zM14 11h2v2h-2z"/><path d="M18.5 12h.01"/></symbol>
+  <symbol id="i-ap" viewBox="0 0 24 24"><rect x="4" y="15" width="16" height="5" rx="2.5"/><path d="M8.6 11.4a4.8 4.8 0 0 1 6.8 0"/><path d="M5.8 8.6a8.8 8.8 0 0 1 12.4 0"/><path d="M12 17.5h.01"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a14.5 14.5 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 19.5h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/><path d="M12 15v2"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 20v-3M10 20v-6M15 20v-9M20 20V5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.5a6.5 6.5 0 0 1 3 5.5"/></symbol>
+  <symbol id="i-hotspot" viewBox="0 0 24 24"><rect x="3" y="3" width="10" height="18" rx="2"/><path d="M7 18h2"/><path d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18.5 7a7 7 0 0 1 0 10"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><circle cx="12" cy="14" r="3.5"/><path d="M12 7h.01"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4V18h6v-1.5c0-1 .3-1.8 1-2.4A6.5 6.5 0 0 0 12 2.5z"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="18" y="8" width="4" height="12" rx="1"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 21 8l-9 5-9-5 9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-ports" viewBox="0 0 24 24"><path d="M7 4h10v5h2v11H5V9h2z"/><path d="M9.5 13v3M12 13v3M14.5 13v3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9z"/><path d="M7.5 7.5h.01"/></symbol>
 </svg>
+
+<!-- ════════════════ Top navigation ════════════════ -->
+<nav class="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <span class="topnav-brand"><span class="dot"></span>Home Network</span>
+    <a href="#wan">WAN</a>
+    <a href="#firewall">Firewall</a>
+    <a href="#switch">Switch</a>
+    <a href="#wired">Wired</a>
+    <a href="#wifi">Wi-Fi</a>
+  </div>
+</nav>
 
 <div class="page">
 
-  <!-- ── Header ── -->
+  <!-- ════════════════ Header ════════════════ -->
   <header class="header">
-    <h1>HOME NETWORK</h1>
-    <p>Firewalla Gold SE · Zyxel XMG1915-10EP · 2× Firewalla AP7 · v1.6 (<span id="lastModified">—</span>)</p>
+    <div class="eyebrow">Network documentation</div>
+    <h1>Home Network</h1>
+    <p class="header-sub">Firewalla Gold SE · Zyxel XMG1915-10EP · 2× Firewalla AP7</p>
+    <div class="header-meta">
+      <span class="pill"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-tag"/></svg>v1.7</span>
+      <span class="pill"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-calendar"/></svg>Updated <span id="lastModified">—</span></span>
+    </div>
   </header>
+
+  <!-- ════════════════ At a glance ════════════════ -->
+  <div class="stats">
+    <div class="stat">
+      <div class="tile-icon v20"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></div>
+      <div><div class="stat-value">9</div><div class="stat-label">Networks (2 LAN · 7 VLAN)</div></div>
+    </div>
+    <div class="stat">
+      <div class="tile-icon v50"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></div>
+      <div><div class="stat-value">5</div><div class="stat-label">SSIDs</div></div>
+    </div>
+    <div class="stat">
+      <div class="tile-icon v15"><svg class="icon" aria-hidden="true"><use href="#i-ap"/></svg></div>
+      <div><div class="stat-value">2</div><div class="stat-label">Access points · Wi-Fi 7</div></div>
+    </div>
+    <div class="stat">
+      <div class="tile-icon v30"><svg class="icon" aria-hidden="true"><use href="#i-ports"/></svg></div>
+      <div><div class="stat-value">5<small>/10</small></div><div class="stat-label">Switch ports in use</div></div>
+    </div>
+  </div>
+
+  <div class="legend" aria-label="Network colour legend">
+    <span class="legend-label">Networks</span>
+    <span class="chip v01"><span class="dot"></span>MGMT</span>
+    <span class="chip viptv"><span class="dot"></span>IPTV</span>
+    <span class="chip v10"><span class="dot"></span>10 <span class="name">Core</span></span>
+    <span class="chip v15"><span class="dot"></span>15 <span class="name">Storage</span></span>
+    <span class="chip v20"><span class="dot"></span>20 <span class="name">Trusted</span></span>
+    <span class="chip v30"><span class="dot"></span>30 <span class="name">Kids</span></span>
+    <span class="chip v40"><span class="dot"></span>40 <span class="name">IoT</span></span>
+    <span class="chip v50"><span class="dot"></span>50 <span class="name">Guests</span></span>
+    <span class="chip v60"><span class="dot"></span>60 <span class="name">Media</span></span>
+  </div>
 
   <main>
 
-  <!-- ── WAN / Internet ── -->
-  <section class="section" aria-labelledby="h-wan">
-    <h2 class="section-header" id="h-wan">WAN / Internet</h2>
+  <!-- ════════════════ WAN / Internet ════════════════ -->
+  <section class="section" id="wan" aria-labelledby="h-wan">
+    <h2 class="section-header" id="h-wan"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>WAN / Internet</h2>
     <div class="box">
-      <div class="device-head" style="align-items:center;">
-        <svg class="device-head__icon" width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false">
-          <circle  class="ic-line"  cx="18" cy="18" r="16" stroke-width="1.5"/>
-          <ellipse class="ic-line"  cx="18" cy="18" rx="7" ry="16" stroke-width="1.2"/>
-          <line    class="ic-line"  x1="2" y1="18" x2="34" y2="18" stroke-width="1.2"/>
-          <line    class="ic-faint" x1="4" y1="10" x2="32" y2="10" stroke-width="1.2"/>
-          <line    class="ic-faint" x1="4" y1="26" x2="32" y2="26" stroke-width="1.2"/>
-          <circle  class="ic-led"   cx="18" cy="18" r="3" opacity="0.6"/>
-        </svg>
+      <div class="device-head">
+        <div class="tile-icon v20"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></div>
         <div class="device-head__body">
           <div class="box-title">Internet</div>
           <div class="box-name">Altibox Fiber</div>
@@ -268,37 +533,43 @@
     <div class="connector"><span class="connector-label">Fiber in</span></div>
     <div class="box">
       <div class="device-head">
-        <svg class="device-head__icon" width="40" height="40" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false" style="margin-top:1rem;">
-          <rect class="ic-line"  x="6" y="14" width="24" height="10" rx="2" stroke-width="1.5"/>
-          <line class="ic-line"  x1="10" y1="14" x2="8"  y2="6" stroke-width="1.5"/>
-          <line class="ic-line"  x1="26" y1="14" x2="28" y2="6" stroke-width="1.5"/>
-          <path class="ic-faint" d="M6 8 Q18 2 30 8"  stroke-width="1.2"/>
-          <path class="ic-faint" d="M9 10 Q18 5 27 10" stroke-width="1.2"/>
-          <circle class="ic-led" cx="12" cy="19" r="1" opacity="0.8"/>
-          <circle class="ic-led" cx="16" cy="19" r="1" opacity="0.5"/>
-          <circle class="ic-led" cx="20" cy="19" r="1" opacity="0.5"/>
-          <circle class="ic-led" cx="24" cy="19" r="1" opacity="0.5"/>
-        </svg>
+        <div class="tile-icon vneutral"><svg class="icon" aria-hidden="true"><use href="#i-ont"/></svg></div>
         <div class="device-head__body">
           <div class="box-title">ONT / Home Central</div>
           <div class="box-name">Altibox VMGv3</div>
-          <div class="box-detail">Bridge mode · LAN1 port used as output</div>
+          <div class="box-detail">Bridge mode<span class="sep">·</span>LAN1 port used as output</div>
         </div>
       </div>
     </div>
     <div class="connector"><span class="connector-label">LAN1 → WAN (port 4)</span></div>
   </section>
 
-  <!-- ── Router / Firewall ── -->
-  <section class="section" aria-labelledby="h-fw">
-    <h2 class="section-header" id="h-fw">Router / Firewall</h2>
+  <!-- ════════════════ Router / Firewall ════════════════ -->
+  <section class="section" id="firewall" aria-labelledby="h-fw">
+    <h2 class="section-header" id="h-fw"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Router / Firewall</h2>
     <div class="box">
       <div class="device-head device-head--spaced">
-        <svg class="device-head__icon" width="40" height="48" aria-hidden="true" focusable="false"><use href="#fw-logo"/></svg>
+        <div class="tile-icon v15"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
         <div class="device-head__body">
           <div class="box-title">Router / Firewall</div>
           <div class="box-name">Firewalla Gold SE (Edge-FW01)</div>
-          <div class="box-detail">Router mode · Multi-VLAN · All gateways hosted here</div>
+          <div class="box-detail">Router mode<span class="sep">·</span>Multi-VLAN<span class="sep">·</span>All gateways hosted here</div>
+        </div>
+      </div>
+
+      <!-- Front panel -->
+      <div class="panel" role="img" aria-label="Firewalla front panel: port 1 trunk to switch, port 2 MGMT and VLAN 10, port 3 IPTV, port 4 WAN">
+        <div class="panel-brand">
+          <div class="panel-leds"><span class="led"></span><span class="led led--blue"></span></div>
+          <div class="panel-model">Gold SE</div>
+        </div>
+        <div class="port-group">
+          <div class="port port--trunk stripe-all"><span class="jack"><span></span></span><span class="port-num">1</span><span class="port-tag">LAN</span></div>
+          <div class="port port--trunk stripe-mgmt"><span class="jack"><span></span></span><span class="port-num">2</span><span class="port-tag">MGMT</span></div>
+          <div class="port viptv"><span class="jack"><span></span></span><span class="port-num">3</span><span class="port-tag">IPTV</span></div>
+        </div>
+        <div class="port-group">
+          <div class="port vwan"><span class="jack"><span></span></span><span class="port-num">4</span><span class="port-tag">WAN</span></div>
         </div>
       </div>
 
@@ -318,28 +589,28 @@
           <tbody>
             <tr>
               <td><span class="port-badge">1</span></td>
-              <td class="col-speed">2.5 GbE</td>
+              <td class="col-speed mono">2.5 GbE</td>
               <td>LAN trunk</td>
               <td>Zyxel XMG1915-10EP</td>
-              <td><span class="v01">MGMT</span>, <span class="v10">10</span>, <span class="v15">15</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
+              <td><div class="chips"><span class="chip v01">MGMT</span><span class="chip v10">10</span><span class="chip v15">15</span><span class="chip v20">20</span><span class="chip v30">30</span><span class="chip v40">40</span><span class="chip v50">50</span><span class="chip v60">60</span></div></td>
             </tr>
             <tr>
               <td><span class="port-badge">2</span></td>
-              <td class="col-speed">1 GbE</td>
+              <td class="col-speed mono">1 GbE</td>
               <td>MGMT</td>
               <td>Direct access</td>
-              <td><span class="v01">MGMT</span>, <span class="v10">10</span></td>
+              <td><div class="chips"><span class="chip v01">MGMT</span><span class="chip v10">10</span></div></td>
             </tr>
             <tr>
               <td><span class="port-badge">3</span></td>
-              <td class="col-speed">1 GbE</td>
+              <td class="col-speed mono">1 GbE</td>
               <td>IPTV LAN</td>
               <td>Altibox PVR</td>
-              <td><span class="viptv">IPTV</span></td>
+              <td><div class="chips"><span class="chip viptv">IPTV</span></div></td>
             </tr>
             <tr>
               <td><span class="port-badge">4</span></td>
-              <td class="col-speed">2.5 GbE</td>
+              <td class="col-speed mono">2.5 GbE</td>
               <td>WAN uplink</td>
               <td>Altibox VMGv3 (LAN1)</td>
               <td class="muted">—</td>
@@ -368,127 +639,136 @@
             <tr class="row-lan">
               <td><span class="sr-only">LAN</span></td>
               <td class="col-type"><span class="type-badge type-lan">LAN</span></td>
-              <td><strong class="v01">MGMT</strong></td>
-              <td>10.10.1.0/24</td>
-              <td class="col-gw">10.10.1.1</td>
+              <td><span class="net v01"><span class="dot"></span>MGMT</span></td>
+              <td class="mono">10.10.1.0/24</td>
+              <td class="col-gw mono">10.10.1.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Firewalla default LAN for management</td>
+              <td class="col-desc dim">Firewalla default LAN for management</td>
             </tr>
             <tr class="row-lan">
               <td><span class="sr-only">LAN</span></td>
               <td class="col-type"><span class="type-badge type-lan">LAN</span></td>
-              <td><strong class="viptv">IPTV</strong></td>
-              <td>10.10.65.0/24</td>
-              <td class="col-gw">10.10.65.1</td>
+              <td><span class="net viptv"><span class="dot"></span>IPTV</span></td>
+              <td class="mono">10.10.65.0/24</td>
+              <td class="col-gw mono">10.10.65.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Confine Altibox IPTV multicast here</td>
+              <td class="col-desc dim">Confine Altibox IPTV multicast here</td>
             </tr>
             <!-- 802.1Q VLANs -->
             <tr>
-              <td><strong class="v10">10</strong></td>
+              <td><span class="chip v10">10</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v10">Core</strong><!--<span class="badge-reserved">R</span>--></td>
-              <td>10.10.10.0/24</td>
-              <td class="col-gw">10.10.10.1</td>
+              <td><span class="net v10"><span class="dot"></span>Core</span><span class="badge-reserved">Reserved</span></td>
+              <td class="mono">10.10.10.0/24</td>
+              <td class="col-gw mono">10.10.10.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Infrastructure only · wired · no SSID · no ports assigned yet</td>
+              <td class="col-desc dim">Infrastructure only · wired · no SSID · no ports assigned yet</td>
             </tr>
             <tr>
-              <td><strong class="v15">15</strong></td>
+              <td><span class="chip v15">15</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v15">Storage</strong><!--<span class="badge-reserved">R</span>--></td>
-              <td>10.10.15.0/24</td>
-              <td class="col-gw">10.10.15.1</td>
+              <td><span class="net v15"><span class="dot"></span>Storage</span><span class="badge-reserved">Reserved</span></td>
+              <td class="mono">10.10.15.0/24</td>
+              <td class="col-gw mono">10.10.15.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Future NAS · wired · no SSID · no ports assigned yet</td>
+              <td class="col-desc dim">Future NAS · wired · no SSID · no ports assigned yet</td>
             </tr>
             <tr>
-              <td><strong class="v20">20</strong></td>
+              <td><span class="chip v20">20</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v20">Trusted</strong></td>
-              <td>10.10.20.0/24</td>
-              <td class="col-gw">10.10.20.1</td>
-              <td class="col-mdns center"><span class="mdns-check" aria-hidden="true">✓</span><span class="sr-only">Yes</span></td>
-              <td class="col-desc">Adults · laptops, phones, home office</td>
+              <td><span class="net v20"><span class="dot"></span>Trusted</span></td>
+              <td class="mono">10.10.20.0/24</td>
+              <td class="col-gw mono">10.10.20.1</td>
+              <td class="col-mdns center"><span class="yes-badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sr-only">Yes</span></td>
+              <td class="col-desc dim">Adults · laptops, phones, home office</td>
             </tr>
             <tr>
-              <td><strong class="v30">30</strong></td>
+              <td><span class="chip v30">30</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v30">Kids</strong></td>
-              <td>10.10.30.0/24</td>
-              <td class="col-gw">10.10.30.1</td>
-              <td class="col-mdns center"><span class="mdns-check" aria-hidden="true">✓</span><span class="sr-only">Yes</span></td>
-              <td class="col-desc">Children · VqLAN microsegmentation</td>
+              <td><span class="net v30"><span class="dot"></span>Kids</span></td>
+              <td class="mono">10.10.30.0/24</td>
+              <td class="col-gw mono">10.10.30.1</td>
+              <td class="col-mdns center"><span class="yes-badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sr-only">Yes</span></td>
+              <td class="col-desc dim">Children · VqLAN microsegmentation</td>
             </tr>
             <tr>
-              <td><strong class="v40">40</strong></td>
+              <td><span class="chip v40">40</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v40">IoT</strong></td>
-              <td>10.10.40.0/24</td>
-              <td class="col-gw">10.10.40.1</td>
+              <td><span class="net v40"><span class="dot"></span>IoT</span></td>
+              <td class="mono">10.10.40.0/24</td>
+              <td class="col-gw mono">10.10.40.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Smart home devices · internet only</td>
+              <td class="col-desc dim">Smart home devices · internet only</td>
             </tr>
             <tr>
-              <td><strong class="v50">50</strong></td>
+              <td><span class="chip v50">50</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v50">Guests</strong></td>
-              <td>10.10.50.0/24</td>
-              <td class="col-gw">10.10.50.1</td>
+              <td><span class="net v50"><span class="dot"></span>Guests</span></td>
+              <td class="mono">10.10.50.0/24</td>
+              <td class="col-gw mono">10.10.50.1</td>
               <td class="col-mdns center muted"><span aria-hidden="true">—</span><span class="sr-only">No</span></td>
-              <td class="col-desc">Guest Wi-Fi via QR · fully isolated</td>
+              <td class="col-desc dim">Guest Wi-Fi via QR · fully isolated</td>
             </tr>
             <tr>
-              <td><strong class="v60">60</strong></td>
+              <td><span class="chip v60">60</span></td>
               <td class="col-type"><span class="type-badge type-vlan">VLAN</span></td>
-              <td><strong class="v60">Media</strong></td>
-              <td>10.10.60.0/24</td>
-              <td class="col-gw">10.10.60.1</td>
-              <td class="col-mdns center"><span class="mdns-check" aria-hidden="true">✓</span><span class="sr-only">Yes</span></td>
-              <td class="col-desc">Sonos · WiiM · TVs · mDNS relay</td>
+              <td><span class="net v60"><span class="dot"></span>Media</span></td>
+              <td class="mono">10.10.60.0/24</td>
+              <td class="col-gw mono">10.10.60.1</td>
+              <td class="col-mdns center"><span class="yes-badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span class="sr-only">Yes</span></td>
+              <td class="col-desc dim">Sonos · WiiM · TVs · mDNS relay</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <!-- Failover pill -->
-      <div class="failover-pill">
-        <div class="failover-icon">
-          <!-- Phone with Wi-Fi arcs = mobile hotspot / wireless WAN failover -->
-          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true" focusable="false">
-            <rect class="ic-fo" x="2" y="4" width="9" height="15" rx="1.5" stroke-width="1.2" opacity="0.7"/>
-            <line class="ic-fo" x1="5" y1="17" x2="8" y2="17" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
-            <path class="ic-fo" d="M13 11 Q14.2 9.2 16 11" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/>
-            <path class="ic-fo" d="M13 11 Q15.2 7.5 18.5 11" stroke-width="1.1" stroke-linecap="round" opacity="0.55"/>
-            <path class="ic-fo" d="M13 11 Q16 6 20.5 11" stroke-width="1.05" stroke-linecap="round" opacity="0.25"/>
-            <circle cx="13" cy="11" r="1" fill="var(--v20)" opacity="0.85"/>
-          </svg>
-        </div>
-        <span>WAN failover · USB Wi-Fi adapter → mobile hotspot</span>
+      <!-- Failover -->
+      <div class="failover">
+        <div class="tile-icon v20"><svg class="icon" aria-hidden="true"><use href="#i-hotspot"/></svg></div>
+        <span><strong>WAN failover</strong> · USB Wi-Fi adapter → mobile hotspot</span>
       </div>
-
     </div>
     <div class="connector"><span class="connector-label">Port 1 / 2.5 GbE trunk</span></div>
   </section>
 
-  <!-- ── Core Switch ── -->
-  <section class="section" aria-labelledby="h-sw">
-    <h2 class="section-header" id="h-sw">Core Switch</h2>
+  <!-- ════════════════ Core Switch ════════════════ -->
+  <section class="section" id="switch" aria-labelledby="h-sw">
+    <h2 class="section-header" id="h-sw"><svg class="icon" aria-hidden="true"><use href="#i-switch"/></svg>Core Switch</h2>
     <div class="box">
       <div class="device-head device-head--spaced">
-        <svg class="device-head__icon" width="40" height="40" viewBox="0 0 36 36" fill="none" aria-hidden="true" focusable="false" style="margin-top:0.5rem;">
-          <rect class="ic-line" x="2" y="14" width="31" height="10" rx="2" stroke-width="1.5"/>
-          <circle class="ic-led" cx="7"  cy="19" r="1.2" opacity="0.8"/>
-          <circle class="ic-led" cx="12" cy="19" r="1.2" opacity="0.5"/>
-          <circle class="ic-led" cx="17" cy="19" r="1.2" opacity="0.8"/>
-          <circle class="ic-led" cx="22" cy="19" r="1.2" opacity="0.5"/>
-          <circle class="ic-led" cx="27" cy="19" r="1.2" opacity="0.8"/>
-        </svg>
+        <div class="tile-icon vneutral"><svg class="icon" aria-hidden="true"><use href="#i-switch"/></svg></div>
         <div class="device-head__body">
           <div class="box-title">Managed Switch</div>
           <div class="box-name">Zyxel XMG1915-10EP (Core-SW01)</div>
-          <div class="box-detail">Static IP: 10.10.1.2 · MGMT LAN · 10-port · 2.5G · PoE++</div>
+          <div class="box-detail">Static IP <span class="mono">10.10.1.2</span><span class="sep">·</span>MGMT LAN<span class="sep">·</span>10-port<span class="sep">·</span>2.5G<span class="sep">·</span>PoE++</div>
         </div>
+      </div>
+
+      <!-- Front panel -->
+      <div class="panel" role="img" aria-label="Switch front panel: port 1 trunk to firewall, port 2 VLAN 60, port 3 VLAN 40, ports 4 to 6 unused, ports 7 and 8 trunk to access points, SFP+ ports 9 and 10 unused">
+        <div class="panel-brand">
+          <div class="panel-leds"><span class="led"></span><span class="led led--blue"></span></div>
+          <div class="panel-model">XMG1915-10EP</div>
+        </div>
+        <div class="port-group">
+          <div class="port port--trunk stripe-all"><span class="jack"><span></span></span><span class="port-num">1</span></div>
+          <div class="port v60"><span class="jack"><span></span></span><span class="port-num">2</span></div>
+          <div class="port v40"><span class="jack"><span></span></span><span class="port-num">3</span></div>
+          <div class="port port--unused"><span class="jack"><span></span></span><span class="port-num">4</span></div>
+          <div class="port port--unused"><span class="jack"><span></span></span><span class="port-num">5</span></div>
+          <div class="port port--unused"><span class="jack"><span></span></span><span class="port-num">6</span></div>
+          <div class="port port--trunk stripe-ap"><span class="jack"><span></span></span><span class="port-num">7</span></div>
+          <div class="port port--trunk stripe-ap"><span class="jack"><span></span></span><span class="port-num">8</span></div>
+        </div>
+        <div class="port-group">
+          <div class="port port--unused"><span class="jack jack--sfp"><span></span></span><span class="port-num">9</span></div>
+          <div class="port port--unused"><span class="jack jack--sfp"><span></span></span><span class="port-num">10</span></div>
+        </div>
+      </div>
+      <div class="panel-legend" aria-hidden="true">
+        <span><span class="swatch swatch--access"></span>Access (one VLAN)</span>
+        <span><span class="swatch swatch--trunk"></span>Trunk (tagged VLANs)</span>
+        <span><span class="swatch swatch--unused"></span>Unused</span>
       </div>
 
       <!-- Switch port table -->
@@ -508,31 +788,31 @@
           <tbody>
             <tr>
               <td><span class="port-badge">1</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Firewalla Gold SE</td>
-              <td><span class="badge-trunk">TRUNK</span></td>
-              <td><span class="v01">MGMT</span>, <span class="v10">10</span>, <span class="v15">15</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
-              <td class="col-poe muted"><span aria-hidden="true">✕</span><span class="sr-only">Off</span></td>
+              <td><span class="mode mode--trunk">Trunk</span></td>
+              <td><div class="chips"><span class="chip v01">MGMT</span><span class="chip v10">10</span><span class="chip v15">15</span><span class="chip v20">20</span><span class="chip v30">30</span><span class="chip v40">40</span><span class="chip v50">50</span><span class="chip v60">60</span></div></td>
+              <td class="col-poe muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Off</span></td>
             </tr>
             <tr>
               <td><span class="port-badge">2</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Sonos Boost</td>
-              <td><span class="badge-access v60">ACCESS</span></td>
-              <td><span class="v60">60</span></td>
-              <td class="col-poe muted"><span aria-hidden="true">✕</span><span class="sr-only">Off</span></td>
+              <td><span class="mode mode--access v60">Access</span></td>
+              <td><div class="chips"><span class="chip v60">60</span></div></td>
+              <td class="col-poe muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Off</span></td>
             </tr>
             <tr>
               <td><span class="port-badge">3</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Philips Hue Bridge</td>
-              <td><span class="badge-access v40">ACCESS</span></td>
-              <td><span class="v40">40</span></td>
-              <td class="col-poe muted"><span aria-hidden="true">✕</span><span class="sr-only">Off</span></td>
+              <td><span class="mode mode--access v40">Access</span></td>
+              <td><div class="chips"><span class="chip v40">40</span></div></td>
+              <td class="col-poe muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Off</span></td>
             </tr>
             <tr class="row-unused">
               <td><span class="port-badge port-badge--unused">4</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Unused</td>
               <td>—</td>
               <td>—</td>
@@ -540,7 +820,7 @@
             </tr>
             <tr class="row-unused">
               <td><span class="port-badge port-badge--unused">5</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Unused</td>
               <td>—</td>
               <td>—</td>
@@ -548,7 +828,7 @@
             </tr>
             <tr class="row-unused">
               <td><span class="port-badge port-badge--unused">6</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Unused</td>
               <td>—</td>
               <td>—</td>
@@ -556,23 +836,23 @@
             </tr>
             <tr>
               <td><span class="port-badge">7</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Firewalla AP7 (Access-AP02)</td>
-              <td><span class="badge-trunk">TRUNK</span></td>
-              <td><span class="v01">MGMT</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
-              <td class="col-poe muted"><span aria-hidden="true">✕</span><span class="sr-only">Off</span> <span title="Powered by own adapter">(adapter)</span></td>
+              <td><span class="mode mode--trunk">Trunk</span></td>
+              <td><div class="chips"><span class="chip v01">MGMT</span><span class="chip v20">20</span><span class="chip v30">30</span><span class="chip v40">40</span><span class="chip v50">50</span><span class="chip v60">60</span></div></td>
+              <td class="col-poe muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Off</span></td>
             </tr>
             <tr>
               <td><span class="port-badge">8</span></td>
-              <td class="col-speed">2.5GbE</td>
+              <td class="col-speed mono">2.5GbE</td>
               <td>Firewalla AP7 (Access-AP01)</td>
-              <td><span class="badge-trunk">TRUNK</span></td>
-              <td><span class="v01">MGMT</span>, <span class="v20">20</span>, <span class="v30">30</span>, <span class="v40">40</span>, <span class="v50">50</span>, <span class="v60">60</span></td>
-              <td class="col-poe muted"><span aria-hidden="true">✕</span><span class="sr-only">Off</span> <span title="Powered by own adapter">(adapter)</span></td>
+              <td><span class="mode mode--trunk">Trunk</span></td>
+              <td><div class="chips"><span class="chip v01">MGMT</span><span class="chip v20">20</span><span class="chip v30">30</span><span class="chip v40">40</span><span class="chip v50">50</span><span class="chip v60">60</span></div></td>
+              <td class="col-poe muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Off</span></td>
             </tr>
             <tr class="row-unused">
               <td><span class="port-badge port-badge--unused">9</span></td>
-              <td class="col-speed">SFP+</td>
+              <td class="col-speed mono">SFP+</td>
               <td>Unused</td>
               <td>—</td>
               <td>—</td>
@@ -580,7 +860,7 @@
             </tr>
             <tr class="row-unused">
               <td><span class="port-badge port-badge--unused">10</span></td>
-              <td class="col-speed">SFP+</td>
+              <td class="col-speed mono">SFP+</td>
               <td>Unused</td>
               <td>—</td>
               <td>—</td>
@@ -592,160 +872,160 @@
     </div>
   </section>
 
-  <!-- ── Wired Devices ── -->
-  <section class="section" aria-labelledby="h-wired">
-    <h2 class="section-header" id="h-wired">Wired Devices</h2>
+  <!-- ════════════════ Wired Devices ════════════════ -->
+  <section class="section" id="wired" aria-labelledby="h-wired">
+    <h2 class="section-header" id="h-wired"><svg class="icon" aria-hidden="true"><use href="#i-devices"/></svg>Wired Devices</h2>
     <div class="device-grid">
-      <div class="device-card v60">
-        <div class="device-card-header">
-          <div class="device-subtitle">VLAN 60 · Media · Port 2</div>
-          <div class="device-title">Sonos Boost</div>
-          <div class="device-subtitle">10.10.60.0/24</div>
+      <article class="card v60">
+        <div class="card-head">
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg></div>
+          <div>
+            <div class="card-title">Sonos Boost</div>
+            <div class="card-sub"><span class="chip v60">VLAN 60</span><span>Port 2</span><span class="mono">10.10.60.0/24</span></div>
+          </div>
         </div>
-        <div class="device-details">
-          <div class="device-group v60">SONOSNET MESH HUB</div>
-          <div>Beam ×1 — wired to Boost</div>
-          <div>Symfonisk ×2 — wireless</div>
-          <div>Play:1 ×2 — wireless</div>
-          <div>Play One ×1 — wireless</div>
+        <div class="group-label">SonosNet mesh hub</div>
+        <div class="kv"><span>Beam ×1</span><span>wired to Boost</span></div>
+        <div class="kv"><span>Symfonisk ×2</span><span>wireless</span></div>
+        <div class="kv"><span>Play:1 ×2</span><span>wireless</span></div>
+        <div class="kv"><span>Play One ×1</span><span>wireless</span></div>
+      </article>
+      <article class="card v40">
+        <div class="card-head">
+          <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb"/></svg></div>
+          <div>
+            <div class="card-title">Philips Hue Bridge</div>
+            <div class="card-sub"><span class="chip v40">VLAN 40</span><span>Port 3</span><span class="mono">10.10.40.0/24</span></div>
+          </div>
         </div>
-      </div>
-      <div class="device-card v40">
-        <div class="device-card-header">
-          <div class="device-subtitle">VLAN 40 · IoT · Port 3</div>
-          <div class="device-title">Philips Hue Bridge</div>
-          <div class="device-subtitle">10.10.40.0/24</div>
-        </div>
-        <div class="device-details">
-          <div class="device-group v40">ZIGBEE DEVICES</div>
-          <div>Office — 2 lights</div>
-          <div>Kid room 1 — 1 light · 1 switch</div>
-          <div>Kid room 2 — 1 light · 1 switch</div>
-          <div>Storage — 2 lights · 1 motion</div>
-          <div>Laundry — 1 light</div>
-        </div>
-      </div>
+        <div class="group-label">Zigbee devices</div>
+        <div class="kv"><span>Office</span><span>2 lights</span></div>
+        <div class="kv"><span>Kid room 1</span><span>1 light · 1 switch</span></div>
+        <div class="kv"><span>Kid room 2</span><span>1 light · 1 switch</span></div>
+        <div class="kv"><span>Storage</span><span>2 lights · 1 motion</span></div>
+        <div class="kv"><span>Laundry</span><span>1 light</span></div>
+      </article>
     </div>
   </section>
 
-  <!-- ── Access Points / Wi-Fi ── -->
-  <section class="section" aria-labelledby="h-ap">
-    <h2 class="section-header" id="h-ap">Access Points / VLAN Overview — Trunk · Port 7 &amp; 8</h2>
+  <!-- ════════════════ Access Points / Wi-Fi ════════════════ -->
+  <section class="section" id="wifi" aria-labelledby="h-ap">
+    <h2 class="section-header" id="h-ap"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>Access Points &amp; Wi-Fi <span class="hint">· trunk on switch port 7 &amp; 8</span></h2>
     <div class="box">
 
-      <!-- AP01 -->
-      <div class="device-head device-head--spaced">
-        <svg class="device-head__icon" width="40" height="48" aria-hidden="true" focusable="false"><use href="#fw-logo"/></svg>
-        <div class="device-head__body">
-          <div class="box-title">Access Point</div>
-          <div class="box-name">Firewalla AP7 (Access-AP01)</div>
-          <div class="box-detail">Static IP: 10.10.1.3 · MGMT LAN · Wi-Fi 7 · 802.11be · Trunk port 8 · VLANs 20–60 · Own power adapter</div>
-        </div>
-      </div>
-
-      <!-- AP02 -->
-      <div class="device-head device-head--spaced">
-        <svg class="device-head__icon" width="40" height="48" aria-hidden="true" focusable="false"><use href="#fw-logo"/></svg>
-        <div class="device-head__body">
-          <div class="box-title">Access Point</div>
-          <div class="box-name">Firewalla AP7 (Access-AP02)</div>
-          <div class="box-detail">Static IP: 10.10.1.4 · MGMT LAN · Wi-Fi 7 · 802.11be · Trunk port 7 · VLANs 20–60 · Own power adapter</div>
-        </div>
+      <div class="ap-grid">
+        <article class="card v15">
+          <div class="device-head">
+            <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-ap"/></svg></div>
+            <div class="device-head__body">
+              <div class="box-title">Access Point</div>
+              <div class="box-name">Firewalla AP7 (Access-AP01)</div>
+              <div class="box-detail"><span class="mono">10.10.1.3</span><span class="sep">·</span>Wi-Fi 7<span class="sep">·</span>Switch port 8<span class="sep">·</span>Own power adapter</div>
+            </div>
+          </div>
+        </article>
+        <article class="card v15">
+          <div class="device-head">
+            <div class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-ap"/></svg></div>
+            <div class="device-head__body">
+              <div class="box-title">Access Point</div>
+              <div class="box-name">Firewalla AP7 (Access-AP02)</div>
+              <div class="box-detail"><span class="mono">10.10.1.4</span><span class="sep">·</span>Wi-Fi 7<span class="sep">·</span>Switch port 7<span class="sep">·</span>Own power adapter</div>
+            </div>
+          </div>
+        </article>
       </div>
 
       <div class="note">
-        <div class="note-title"><span aria-hidden="true">📶</span> Same SSIDs on both APs</div>
-        Access-AP01 and Access-AP02 broadcast identical networks, listed below.
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-info"/></svg>
+        <span><strong>Same SSIDs on both APs.</strong> Access-AP01 and Access-AP02 broadcast identical networks (802.11be, MGMT + VLANs 20–60), listed below.</span>
       </div>
 
       <div class="ssid-grid">
-        <div class="ssid-card v20">
-          <div class="ssid-name v20">Trusted</div>
-          <div class="ssid-meta">VLAN 20 · 10.10.20.0/24</div>
-          <div class="ssid-meta">SSID: mv4-trusted</div>
-          <div class="ssid-meta"><span aria-hidden="true">🔒</span> WPA3 Enterprise</div>
-          <div class="ssid-meta">Band: 2.4 + 5 + 6 GHz</div>
-          <div class="ssid-meta">2 adults · laptops &amp; phones · Smart Queue: Teams</div>
-        </div>
-        <div class="ssid-card v30">
-          <div class="ssid-name v30">Kids</div>
-          <div class="ssid-meta">VLAN 30 · 10.10.30.0/24</div>
-          <div class="ssid-meta">SSID: mv4-kids</div>
-          <div class="ssid-meta"><span aria-hidden="true">🔒</span> WPA3 Enterprise</div>
-          <div class="ssid-meta">Band: 2.4 + 5 GHz</div>
-          <div class="ssid-meta">3 kids · individual VqLAN · Smart Queue: Gaming sites</div>
-        </div>
-        <div class="ssid-card v40">
-          <div class="ssid-name v40">IoT</div>
-          <div class="ssid-meta">VLAN 40 · 10.10.40.0/24</div>
-          <div class="ssid-meta">SSID: mv4-iot</div>
-          <div class="ssid-meta"><span aria-hidden="true">🔒</span> Mixed Personal</div>
-          <div class="ssid-meta">Band: 2.4 GHz</div>
-          <div class="ssid-meta">Smart home · Misc equipment · Internet only · Isolated</div>
-        </div>
-        <div class="ssid-card v50">
-          <div class="ssid-name v50">Guests</div>
-          <div class="ssid-meta">VLAN 50 · 10.10.50.0/24</div>
-          <div class="ssid-meta">SSID: mv4-guests</div>
-          <div class="ssid-meta"><span aria-hidden="true">🔒</span> Mixed Personal (QR)</div>
-          <div class="ssid-meta">Band: 2.4 + 5 GHz</div>
-          <div class="ssid-meta">Guests · Internet only · Isolated</div>
-        </div>
-        <div class="ssid-card v60">
-          <div class="ssid-name v60">Media</div>
-          <div class="ssid-meta">VLAN 60 · 10.10.60.0/24</div>
-          <div class="ssid-meta">SSID: mv4-media</div>
-          <div class="ssid-meta"><span aria-hidden="true">🔒</span> Mixed Personal</div>
-          <div class="ssid-meta">Band: 2.4 + 5 GHz</div>
-          <div class="ssid-meta">WiiM Mini · TVs · Internet only · Isolated</div>
-        </div>
+        <article class="card v20">
+          <div class="ssid-head"><span class="ssid-name">Trusted</span><span class="chip v20">VLAN 20</span></div>
+          <div class="ssid-subnet">10.10.20.0/24</div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-trusted</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>WPA3 Enterprise</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 + 6 GHz</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>2 adults · laptops &amp; phones · Smart Queue: Teams</span></div>
+        </article>
+        <article class="card v30">
+          <div class="ssid-head"><span class="ssid-name">Kids</span><span class="chip v30">VLAN 30</span></div>
+          <div class="ssid-subnet">10.10.30.0/24</div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-kids</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>WPA3 Enterprise</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>3 kids · individual VqLAN · Smart Queue: Gaming sites</span></div>
+        </article>
+        <article class="card v40">
+          <div class="ssid-head"><span class="ssid-name">IoT</span><span class="chip v40">VLAN 40</span></div>
+          <div class="ssid-subnet">10.10.40.0/24</div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-iot</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 GHz</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>Smart home · Misc equipment · Internet only · Isolated</span></div>
+        </article>
+        <article class="card v50">
+          <div class="ssid-head"><span class="ssid-name">Guests</span><span class="chip v50">VLAN 50</span></div>
+          <div class="ssid-subnet">10.10.50.0/24</div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-guests</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal (QR)</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>Guests · Internet only · Isolated</span></div>
+        </article>
+        <article class="card v60">
+          <div class="ssid-head"><span class="ssid-name">Media</span><span class="chip v60">VLAN 60</span></div>
+          <div class="ssid-subnet">10.10.60.0/24</div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-media</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
+          <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>WiiM Mini · TVs · Internet only · Isolated</span></div>
+        </article>
       </div>
 
-      <h3 class="vqlan-header">VqLAN Microsegmentation — VLAN 30 Kids</h3>
+      <h3 class="vqlan-header"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg>VqLAN microsegmentation — VLAN 30 Kids</h3>
       <p class="vqlan-intro">
         Devices within each group can reach the internet and communicate internally, but are isolated from other groups on the same VLAN. Policies enforced per group by Firewalla Gold SE.
       </p>
       <div class="vqlan-grid">
-        <div class="vqlan-card vqlan-card--a">
+        <article class="card vqlan-card vqlan-card--a">
           <div class="vqlan-name">Kid 1</div>
-          <div class="vqlan-sub">VqLAN Group · VLAN 30 · mv4-kids</div>
-          <div class="vqlan-divider"></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-allow" aria-hidden="true">✓</span><span>Internet access · Family protect on</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-allow" aria-hidden="true">✓</span><span>Can reach VLAN 60 Media</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-deny" aria-hidden="true">✕</span><span>Isolated</span></div>
-          <div class="vqlan-divider"></div>
-          <span class="vqlan-badge">Phone</span><span class="vqlan-badge">Laptop</span><span class="vqlan-badge">Gaming computer</span>
-        </div>
-        <div class="vqlan-card vqlan-card--b">
+          <div class="vqlan-sub">VqLAN group · VLAN 30 · mv4-kids</div>
+          <div class="rule rule--allow"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span>Internet access · Family protect on</span></div>
+          <div class="rule rule--allow"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-link"/></svg></span><span>Can reach VLAN 60 Media</span></div>
+          <div class="rule rule--deny"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-x"/></svg></span><span>Isolated</span></div>
+          <div class="divider"></div>
+          <span class="tag">Phone</span><span class="tag">Laptop</span><span class="tag">Gaming computer</span>
+        </article>
+        <article class="card vqlan-card vqlan-card--b">
           <div class="vqlan-name">Kid 2</div>
-          <div class="vqlan-sub">VqLAN Group · VLAN 30 · mv4-kids</div>
-          <div class="vqlan-divider"></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-allow" aria-hidden="true">✓</span><span>Internet access · Family protect on</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-deny" aria-hidden="true">✕</span><span>Isolated</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-warn" aria-hidden="true">◔</span><span>Off hours at night</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-warn" aria-hidden="true">◔</span><span>Daily quota: Max 4h</span></div>
-          <div class="vqlan-divider"></div>
-          <span class="vqlan-badge">Phone</span><span class="vqlan-badge">Laptop</span>
-        </div>
-        <div class="vqlan-card vqlan-card--c">
+          <div class="vqlan-sub">VqLAN group · VLAN 30 · mv4-kids</div>
+          <div class="rule rule--allow"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span>Internet access · Family protect on</span></div>
+          <div class="rule rule--deny"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-x"/></svg></span><span>Isolated</span></div>
+          <div class="rule rule--warn"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-moon"/></svg></span><span>Off hours at night</span></div>
+          <div class="rule rule--warn"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-timer"/></svg></span><span>Daily quota: max 4h</span></div>
+          <div class="divider"></div>
+          <span class="tag">Phone</span><span class="tag">Laptop</span>
+        </article>
+        <article class="card vqlan-card vqlan-card--c">
           <div class="vqlan-name">Kid 3</div>
-          <div class="vqlan-sub">VqLAN Group · VLAN 30 · mv4-kids</div>
-          <div class="vqlan-divider"></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-allow" aria-hidden="true">✓</span><span>Internet access · Family protect on</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-deny" aria-hidden="true">✕</span><span>Isolated</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-deny" aria-hidden="true">✕</span><span>Social blocked</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-warn" aria-hidden="true">◔</span><span>Off hours at night</span></div>
-          <div class="vqlan-rule"><span class="vqlan-rule-icon vqlan-warn" aria-hidden="true">◔</span><span>Daily quota: Max 2h</span></div>
-          <div class="vqlan-divider"></div>
-          <span class="vqlan-badge">Phone</span><span class="vqlan-badge">Tablet</span>
-        </div>
+          <div class="vqlan-sub">VqLAN group · VLAN 30 · mv4-kids</div>
+          <div class="rule rule--allow"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg></span><span>Internet access · Family protect on</span></div>
+          <div class="rule rule--deny"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-x"/></svg></span><span>Isolated</span></div>
+          <div class="rule rule--deny"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-ban"/></svg></span><span>Social blocked</span></div>
+          <div class="rule rule--warn"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-moon"/></svg></span><span>Off hours at night</span></div>
+          <div class="rule rule--warn"><span class="rule-icon"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-timer"/></svg></span><span>Daily quota: max 2h</span></div>
+          <div class="divider"></div>
+          <span class="tag">Phone</span><span class="tag">Tablet</span>
+        </article>
       </div>
     </div>
   </section>
 
   </main>
-
 </div>
+
 <script>
   (function () {
     var el = document.getElementById("lastModified");
