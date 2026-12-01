@@ -310,11 +310,6 @@
     .port--unused .port-num { color: var(--text-dimmed); }
     .port-tag { font-size: 0.6rem; color: var(--text-dimmed); letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
 
-    .panel-legend { display: flex; flex-wrap: wrap; gap: 1.1rem; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.25rem; }
-    .swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; vertical-align: -2px; margin-right: 0.4rem; }
-    .swatch--access { background: var(--v60); box-shadow: 0 0 6px rgba(255,143,171,0.5); }
-    .swatch--trunk  { background: linear-gradient(90deg, var(--v01) 0 25%, var(--v20) 0 50%, var(--v30) 0 75%, var(--v50) 0); }
-    .swatch--unused { background: var(--border-bright); }
 
     /* ════════════════════════════════════════════════════════════
        Connector between layers
@@ -486,7 +481,7 @@
   <div class="stats">
     <div class="stat">
       <div class="tile-icon v20"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></div>
-      <div><div class="stat-value">9</div><div class="stat-label">Networks (2 LAN · 7 VLAN)</div></div>
+      <div><div class="stat-value">9</div><div class="stat-label">2 LANs · 7 VLANs</div></div>
     </div>
     <div class="stat">
       <div class="tile-icon v50"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg></div>
@@ -764,11 +759,6 @@
           <div class="port port--unused"><span class="jack jack--sfp"><span></span></span><span class="port-num">9</span></div>
           <div class="port port--unused"><span class="jack jack--sfp"><span></span></span><span class="port-num">10</span></div>
         </div>
-      </div>
-      <div class="panel-legend" aria-hidden="true">
-        <span><span class="swatch swatch--access"></span>Access (one VLAN)</span>
-        <span><span class="swatch swatch--trunk"></span>Trunk (tagged VLANs)</span>
-        <span><span class="swatch swatch--unused"></span>Unused</span>
       </div>
 
       <!-- Switch port table -->
