@@ -367,6 +367,14 @@
     .meta { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.78rem; color: var(--text-dim); margin-bottom: 0.4rem; line-height: 1.4; }
     .meta .icon { color: var(--c); opacity: 0.85; margin-top: 0.05rem; }
     .meta .mono { color: var(--text); }
+    .meta--muted { color: var(--text-dimmed); }
+    .meta--muted .icon { opacity: 0.45; }
+    .meta--dns strong { color: var(--text); font-weight: 600; }
+    .doh {
+      display: inline-block; margin-left: 0.3rem; padding: 0.05rem 0.35rem; border-radius: 4px;
+      font-family: var(--font-mono); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.04em; vertical-align: 1px;
+      color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+    }
 
     /* ── VqLAN ── */
     .vqlan-header {
@@ -449,6 +457,7 @@
   <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-dns" viewBox="0 0 24 24"><path d="M20.8 10.6A9 9 0 1 0 10.6 20.9"/><path d="M3 12h8"/><path d="M12 3c-2.3 2.5-3.6 5.5-3.6 9 0 3.1 1 5.9 2.9 8.4"/><path d="M12 3c1.9 2.1 3.1 4.4 3.5 7"/><rect x="14" y="16" width="7.5" height="5.5" rx="1.2"/><path d="M15.7 16v-1.4a2.05 2.05 0 0 1 4.1 0V16"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4.5A1.5 1.5 0 0 1 4.5 3H12l9 9-9 9-9-9z"/><path d="M7.5 7.5h.01"/></symbol>
 </svg>
 
@@ -472,7 +481,7 @@
     <h1>Home Network</h1>
     <p class="header-sub">Firewalla Gold SE · Zyxel XMG1915-10EP · 2× Firewalla AP7D</p>
     <div class="header-meta">
-      <span class="pill"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-tag"/></svg>v1.7</span>
+      <span class="pill"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-tag"/></svg>v1.8</span>
       <span class="pill"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-calendar"/></svg>Updated <span id="lastModified">—</span></span>
     </div>
   </header>
@@ -937,6 +946,7 @@
           <div class="ssid-subnet">10.10.20.0/24</div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-trusted</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>WPA3 Enterprise</span></div>
+          <div class="meta meta--muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-dns"/></svg><span>Default DNS</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 + 6 GHz</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>2 adults · laptops &amp; phones · Smart Queue: Teams</span></div>
         </article>
@@ -945,6 +955,7 @@
           <div class="ssid-subnet">10.10.30.0/24</div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-kids</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>WPA3 Enterprise</span></div>
+          <div class="meta meta--dns"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-dns"/></svg><span><strong>Quad9</strong><span class="doh" title="DNS over HTTPS">DoH</span></span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>3 kids · individual VqLAN · Smart Queue: Gaming sites</span></div>
         </article>
@@ -953,6 +964,7 @@
           <div class="ssid-subnet">10.10.40.0/24</div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-iot</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal</span></div>
+          <div class="meta meta--muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-dns"/></svg><span>Default DNS</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 GHz</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>Smart home · Misc equipment · Internet only · Isolated</span></div>
         </article>
@@ -961,6 +973,7 @@
           <div class="ssid-subnet">10.10.50.0/24</div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-guests</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal (QR)</span></div>
+          <div class="meta meta--dns"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-dns"/></svg><span><strong>Quad9</strong><span class="doh" title="DNS over HTTPS">DoH</span></span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>Guests · Internet only · Isolated</span></div>
         </article>
@@ -969,6 +982,7 @@
           <div class="ssid-subnet">10.10.60.0/24</div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg><span class="mono">mv4-media</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg><span>Mixed Personal</span></div>
+          <div class="meta meta--muted"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-dns"/></svg><span>Default DNS</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-signal"/></svg><span>2.4 + 5 GHz</span></div>
           <div class="meta"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-users"/></svg><span>WiiM Mini · TVs · Internet only · Isolated</span></div>
         </article>
